@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Details - AI Quiz Hub</title>
+  <style>
+    body, html { margin: 0; padding: 0; font-family: Arial, sans-serif; color: white; }
+    .bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+    nav { background: rgba(0, 102, 204, 0.85); padding: 1.5rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+    nav h1 { margin: 0; font-size: 1.6rem; }
+    nav ul { list-style: none; display: flex; margin: 0; padding: 0; gap: 1rem; }
+    nav ul li { cursor: pointer; padding: 0.6rem 1.2rem; background: rgba(255,255,255,0.2); border-radius: 5px; }
+    nav ul li:hover { background: rgba(255,255,255,0.4); }
+    .container { padding: 2rem; max-width: 800px; margin: auto; background: rgba(0, 0, 0, 0.5); border-radius: 10px; margin-top: 2rem; }
+    .section { margin-bottom: 1.5rem; }
+    .item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #ccc; }
+    .btn { background: #4CAF50; color: white; border: none; padding: 0.3rem 0.8rem; border-radius: 5px; cursor: pointer; }
+    .btn:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <video autoplay muted loop class="bg-video">
+    <source src="background.mp4" type="video/mp4">
+  </video>
+
+  <nav>
+    <h1 id="courseTitle">Course</h1>
+    <ul>
+      <li onclick="window.location.href='profile.html'">Profile</li>
+      <li onclick="window.location.href='courses.html'">Courses</li>
+      <li onclick="window.location.href='practice.html'">Practice Quizzes</li>
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="section">
+      <h3>Scheduled Quizzes</h3>
+      <div id="scheduledList"></div>
+    </div>
+    <div class="section">
+      <h3>Practice Quizzes</h3>
+      <div id="practiceList"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const course = sessionStorage.getItem("selectedCourse") || "Unknown";
+    document.getElementById("courseTitle").textContent = course + " - AI Quiz Hub";
+
+    const scheduledQuizzes = {
+      JavaScript: [
+        { name: "JS Final Test", date: "25 Aug 2025", time: "10:00 AM" },
+        { name: "JS Basics", date: "28 Aug 2025", time: "3:00 PM" }
+      ],
+      HTMLCSS: [
+        { name: "HTML & CSS Assessment", date: "30 Aug 2025", time: "2:00 PM" }
+      ],
+      DataScience: [
+        { name: "Data Science Intro Test", date: "1 Sep 2025", time: "11:00 AM" }
+      ]
+    };
+
+    const practiceQuizzes = {
+      JavaScript: ["JS Basics", "JS Advanced", "DOM Manipulation"],
+      HTMLCSS: ["HTML Basics", "CSS Layouts", "Forms & Styling"],
+      DataScience: ["Python Basics", "Data Cleaning", "Intro to ML"]
+    };
+
+    function renderList(containerId, items, isScheduled = false) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      if (isScheduled) {
+        items.forEach(q => {
+          container.innerHTML += `
+            <div class="item">
+              <span>${q.name} - ${q.date}, ${q.time}</span>
+              <button class="btn">Join</button>
+            </div>
+          `;
+        });
+      } else {
+        items.forEach(q => {
+          container.innerHTML += `
+            <div class="item">
+              <span>${q}</span>
+              <button class="btn">Start</button>
+            </div>
+          `;
+        });
+      }
+    }
+
+    renderList("scheduledList", scheduledQuizzes[course] || [], true);
+    renderList("practiceList", practiceQuizzes[course] || [], false);
+  </script>
+</body>
+</html>

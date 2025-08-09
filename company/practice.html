@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Quizzes - AI Quiz Hub</title>
+  <style>
+    body, html {
+      margin: 0; padding: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+    .bg-video {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; z-index: -1;
+    }
+    nav {
+      background: rgba(0, 102, 204, 0.85);
+      padding: 1.5rem 1rem;
+      display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    nav h1 { margin: 0; font-size: 1.6rem; }
+    nav ul {
+      list-style: none; display: flex;
+      margin: 0; padding: 0; gap: 1rem;
+    }
+    nav ul li {
+      cursor: pointer; padding: 0.6rem 1.2rem;
+      background: rgba(255,255,255,0.2);
+      border-radius: 5px;
+    }
+    nav ul li:hover { background: rgba(255,255,255,0.4); }
+    .container {
+      padding: 2rem;
+      max-width: 1000px;
+      margin: auto;
+      background: rgba(0,0,0,0.5);
+      border-radius: 10px;
+      margin-top: 2rem;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 0.8rem; text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    th { background: rgba(0, 102, 204, 0.85); }
+    .btn {
+      background: #4CAF50; color: white;
+      border: none; padding: 0.4rem 0.8rem;
+      border-radius: 5px; cursor: pointer;
+    }
+    .btn:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+  <video autoplay muted loop class="bg-video">
+    <source src="background.mp4" type="video/mp4">
+  </video>
+
+  <nav>
+    <h1>AI Quiz Hub</h1>
+    <ul>
+      <li onclick="window.location.href='home.html'">Home</li>
+      <li onclick="window.location.href='courses.html'">Courses</li>
+      <li onclick="window.location.href='practice.html'">Practice Quizzes</li>
+      <li onclick="window.location.href='profile.html'">Profile</li>
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h3>Practice Quizzes</h3>
+    <table id="quizTable">
+      <thead>
+        <tr>
+          <th>S.NO</th>
+          <th>Quiz Title</th>
+          <th>Score</th>
+          <th>Time Taken</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const practiceQuizzesData = [
+      { question: "JavaScript Basics" },
+      { question: "HTML & CSS Basics" },
+      { question: "Python Basics" },
+      { question: "React Fundamentals" },
+      { question: "Node.js Essentials" },
+      { question: "Advanced JavaScript" },
+      { question: "HTML5 Deep Dive" },
+      { question: "CSS Flexbox & Grid" },
+      { question: "Bootstrap UI Design" },
+      { question: "ES6 Features" },
+      { question: "Python Data Structures" },
+      { question: "Django Basics" },
+      { question: "Flask Web Apps" },
+      { question: "Java Basics" },
+      { question: "Java OOP Concepts" },
+      { question: "SQL Basics" },
+      { question: "Advanced SQL Queries" },
+      { question: "Database Design" },
+      { question: "Machine Learning Basics" },
+      { question: "Deep Learning Introduction" },
+      { question: "Data Visualization with Python" },
+      { question: "Pandas & NumPy" },
+      { question: "Matplotlib & Seaborn" },
+      { question: "API Development" },
+      { question: "Git & GitHub Basics" },
+      { question: "Linux Commands" },
+      { question: "Cybersecurity Fundamentals" },
+      { question: "Cloud Computing Basics" },
+      { question: "AWS Essentials" },
+      { question: "Docker & Containers" },
+      { question: "Kubernetes Basics" },
+      { question: "Software Testing" },
+      { question: "Agile & Scrum" },
+      { question: "C Programming Basics" },
+      { question: "C++ OOP Concepts" },
+      // Extra 30 quizzes
+      { question: "AI Fundamentals" },
+      { question: "Natural Language Processing" },
+      { question: "Computer Vision Basics" },
+      { question: "Reinforcement Learning" },
+      { question: "Data Science Project Lifecycle" },
+      { question: "Feature Engineering" },
+      { question: "Statistics for Data Science" },
+      { question: "Probability Theory" },
+      { question: "Linear Algebra Basics" },
+      { question: "Calculus for Machine Learning" },
+      { question: "TensorFlow Basics" },
+      { question: "PyTorch Basics" },
+      { question: "Model Evaluation & Metrics" },
+      { question: "Overfitting & Regularization" },
+      { question: "Hyperparameter Tuning" },
+      { question: "Deployment of ML Models" },
+      { question: "Data Cleaning Techniques" },
+      { question: "Big Data Concepts" },
+      { question: "Hadoop & Spark Basics" },
+      { question: "ETL Processes" },
+      { question: "Business Intelligence Tools" },
+      { question: "Excel for Data Analysis" },
+      { question: "Power BI Basics" },
+      { question: "Tableau Basics" },
+      { question: "Data Ethics & Privacy" },
+      { question: "IoT Fundamentals" },
+      { question: "Blockchain Basics" },
+      { question: "Quantum Computing Basics" },
+      { question: "Edge Computing" },
+      { question: "Robotics Fundamentals" }
+    ];
+
+    function renderPracticeTable() {
+      const tbody = document.querySelector("#quizTable tbody");
+      tbody.innerHTML = "";
+      const quizResults = JSON.parse(localStorage.getItem("quizResults") || "{}");
+
+      practiceQuizzesData.forEach((quiz, index) => {
+        const result = quizResults[quiz.question] || { score: "-", time: "-" };
+        tbody.innerHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${quiz.question}</td>
+            <td>${result.score}</td>
+            <td>${result.time}</td>
+            <td><button class="btn" onclick="startQuiz('${quiz.question}')">Start</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function startQuiz(quizName) {
+      // Pass quiz name + settings for quiz.html
+      window.location.href = `quiz.html?name=${encodeURIComponent(quizName)}&questions=60&perQuestion=30&totalTime=1800`;
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      localStorage.clear();
+      alert("You have been logged out.");
+      window.location.href = "home.html";
+    }
+
+    renderPracticeTable();
+  </script>
+</body>
+</html>

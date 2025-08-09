@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #222; color: white; text-align: center; padding: 20px; }
+  .question { font-size: 1.4rem; margin: 20px 0; }
+  .options button { display: block; margin: 10px auto; padding: 12px 20px; width: 60%; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+  .options button:hover { background: #45a049; }
+  .timer { font-size: 1.2rem; color: yellow; margin-bottom: 10px; }
+  .global-timer { font-size: 1.2rem; color: orange; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<h1 id="quiz-title"></h1>
+<div class="global-timer">Exam Time Left: <span id="global-time">30:00</span></div>
+<div class="timer">Question Time Left: <span id="time">30</span>s</div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+
+<script>
+// --- Get quiz name from URL ---
+const urlParams = new URLSearchParams(window.location.search);
+const quizName = urlParams.get("name") || "General Knowledge";
+document.getElementById("quiz-title").textContent = quizName + " Quiz";
+
+// --- Generate 90 dummy questions for this quiz ---
+function generateQuestions(topic) {
+  let arr = [];
+  for (let i = 1; i <= 90; i++) {
+    arr.push({
+      q: `${topic} - Question ${i}`,
+      options: ["Option A", "Option B", "Option C", "Option D"],
+      answer: Math.floor(Math.random() * 4) // random correct answer
+    });
+  }
+  return arr;
+}
+
+const questions = generateQuestions(quizName);
+
+let currentQuestion = 0;
+let score = 0;
+
+// --- Timers ---
+let questionTimeLeft = 30;
+let questionTimer;
+let globalTimeLeft = 30 * 60; // 30 minutes in seconds
+let globalTimer;
+
+// Global Timer
+function startGlobalTimer() {
+  updateGlobalTimerDisplay();
+  globalTimer = setInterval(() => {
+    globalTimeLeft--;
+    updateGlobalTimerDisplay();
+    if (globalTimeLeft <= 0) {
+      clearInterval(globalTimer);
+      endQuiz();
+    }
+  }, 1000);
+}
+
+function updateGlobalTimerDisplay() {
+  let minutes = Math.floor(globalTimeLeft / 60);
+  let seconds = globalTimeLeft % 60;
+  document.getElementById("global-time").textContent =
+    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// Load Question
+function loadQuestion() {
+  if (currentQuestion >= questions.length) {
+    endQuiz();
+    return;
+  }
+  
+  const qData = questions[currentQuestion];
+  document.getElementById("question").textContent = qData.q;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  qData.options.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(index);
+    optionsDiv.appendChild(btn);
+  });
+
+  resetQuestionTimer();
+}
+
+// Check Answer
+function checkAnswer(selected) {
+  if (selected === questions[currentQuestion].answer) {
+    score++;
+  }
+  currentQuestion++;
+  loadQuestion();
+}
+
+// Per-Question Timer
+function resetQuestionTimer() {
+  clearInterval(questionTimer);
+  questionTimeLeft = 30;
+  document.getElementById("time").textContent = questionTimeLeft;
+  questionTimer = setInterval(() => {
+    questionTimeLeft--;
+    document.getElementById("time").textContent = questionTimeLeft;
+    if (questionTimeLeft <= 0) {
+      clearInterval(questionTimer);
+      currentQuestion++;
+      loadQuestion();
+    }
+  }, 1000);
+}
+
+// End Quiz
+function endQuiz() {
+  clearInterval(questionTimer);
+  clearInterval(globalTimer);
+
+  // Calculate time taken
+  let timeTaken = (30 * 60) - globalTimeLeft;
+  let minutes = Math.floor(timeTaken / 60);
+  let seconds = timeTaken % 60;
+  let timeTakenStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+  // Save result in localStorage
+  localStorage.setItem("lastQuizResult", JSON.stringify({
+    name: quizName,
+    score: score,
+    total: questions.length,
+    time: timeTakenStr
+  }));
+
+  alert(`Quiz finished! Your score: ${score}/${questions.length}`);
+  window.location.href = "practice.html";
+}
+
+// Start quiz
+startGlobalTimer();
+loadQuestion();
+</script>
+</body>
+</html>
